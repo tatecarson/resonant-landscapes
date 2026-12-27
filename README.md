@@ -1,8 +1,16 @@
 # Resonant Landscapes
 
+A sound walk for your phone. As you walk, GPS starts ambisonic recordings from South Dakota's thirteen state parks, and the sound field turns as you do.
+
+- **Built with:** React, TypeScript, OpenLayers, Web Audio, Resonance Audio
+- **Tested with:** Vitest and Playwright on every pull request, plus real-phone checks
+- **Shown at:** Audio Mostly 2024 (Milan) and SEAMUS Create Sound Installations, Chatham University (2026)
+
+## Developer notes
+
 This project is tested with BrowserStack
 
-## Colour
+### Colour
 
 Every colour in the app comes from `src/theme/palette.js`. Nothing else defines
 one. Roles, not hues:
@@ -55,13 +63,13 @@ read on a phone held outdoors in daylight at walking pace. Muted copy on the
 mint panel is `ink/70` rather than `ink-muted`: no green light enough to read as
 muted clears 4.5:1 against `#8ecdc0`.
 
-## Browser and OS support
+### Browser and OS support
 
 Decided 2026-08-20 (rl-06c.1). The app is a spatial-audio walk taken outdoors on
 a phone, so support is defined by what can decode 8-channel audio and hold a
 geolocation watch, not by market share.
 
-### Supported targets
+#### Supported targets
 
 **Phones only.** The piece is a walk: it needs GPS that moves and a compass to
 turn. A desktop browser can open it, but there is no version of the experience
@@ -92,7 +100,7 @@ Its open-source build lacks the proprietary AAC codec available on iOS. Any
 change to audio loading, decoding, or asset selection therefore needs a manual
 check on a real iPhone using the PR's HTTPS Netlify deploy preview.
 
-#### Verified on iOS 26.6.1 (2026-08-30)
+##### Verified on iOS 26.6.1 (2026-08-30)
 
 Motion and orientation behaviour, checked by hand because Playwright's WebKit
 has no motion permission gate to exercise at all:
@@ -108,7 +116,7 @@ The reload result is why the app offers no "try again" button: a second
 `requestPermission()` in the same page can only repeat the cached answer. The
 recovery copy in `src/utils/recoverySteps.ts` is built on this table.
 
-### Best effort
+#### Best effort
 
 Android Firefox and Samsung Internet — other phone browsers, in other words.
 These get the asset family selected for their engine (see
@@ -123,7 +131,7 @@ has. It is Chromium under the skin, and the Android rows above exercise that
 engine; the risk taken is vendor-specific quirks between Samsung Internet and
 stock Chrome going unnoticed.
 
-### Unsupported
+#### Unsupported
 
 Anything else, including any engine the audio-format allowlist does not
 recognise. An unrecognised browser is served FLAC 8ch and WAV mono, the pair
@@ -131,7 +139,7 @@ that decoded in every engine measured. This favors compatibility over download
 size, but it cannot guarantee support for an engine we have not tested. There
 is no browser-blocking interstitial and none is planned.
 
-### How the floor is enforced
+#### How the floor is enforced
 
 Three places encode the matrix above, and all three must move together when the
 floor moves:
@@ -153,7 +161,7 @@ real violations: `Object.hasOwn` in `src/utils/audioPaths.ts` and
 `Array.prototype.at` in two tests, all three ES2022 and shipped in Safari 15.4,
 which iOS 15.0-15.3 devices do not have.
 
-### What the floor does not catch
+#### What the floor does not catch
 
 Measured against this build, not assumed:
 
@@ -173,9 +181,9 @@ Both gaps land in the same place: a new DOM API or an exotic literal still
 needs a feature check, and real-device coverage (rl-06c.6) is what catches the
 rest.
 
-## Testing
+### Testing
 
-### Watching a test instead of reading it
+#### Watching a test instead of reading it
 
 Any spec can be recorded:
 
@@ -215,7 +223,7 @@ The automated tests are split by intent so each file proves a different behavior
 
 See `docs/testing.md` for the longer explanation of what each test is supposed to catch and when to run it.
 
-### Continuous integration
+#### Continuous integration
 
 `.github/workflows/ci.yml` runs on every push to `main` and every pull request:
 
@@ -236,7 +244,7 @@ and multi-megabyte payloads from the CDN.
 Node 22 is required (`engines` in `package.json`, plus `.nvmrc`); run
 `nvm use` before installing.
 
-#### Why `@emnapi/runtime` is a devDependency
+##### Why `@emnapi/runtime` is a devDependency
 
 Nothing in this repo imports it. It is an optional dependency of the rolldown
 wasm binding, and npm on macOS prunes that subtree — so a lockfile regenerated
@@ -248,7 +256,7 @@ Declaring it directly forces npm to record it whatever platform resolves the
 tree. Do not remove it without checking that `npm ci` still passes on Linux.
 See rl-u7b.
 
-## BrowserStack Playwright
+### BrowserStack Playwright
 
 BrowserStack is configured for real Android Chrome runs through the BrowserStack Node SDK and the root [browserstack.yml](/Users/tate.carson/other_websites/resonant-landscapes/browserstack.yml).
 
@@ -272,11 +280,11 @@ Notes:
 - `browserstackLocal: false` is enabled, so BrowserStack connects directly to the public HTTPS tunnel you provide through `PLAYWRIGHT_BASE_URL`.
 - The committed config starts with a single real-device Android Chrome target on a Samsung Galaxy S22. Add more devices under `platforms` as needed.
 
-## Phone Field Testing (HTTPS)
+### Phone Field Testing (HTTPS)
 
 iOS sensor/audio permissions require a secure context, so use an HTTPS tunnel for phone testing.
 
-### Fastest route: a deploy preview with a spoofed position
+#### Fastest route: a deploy preview with a spoofed position
 
 A PR's Netlify deploy preview is already HTTPS, so no tunnel is needed to test
 sensor and permission behaviour on a real phone. Production ignores `?mock=`,
@@ -312,9 +320,9 @@ It does not affect audio, geolocation, or orientation testing, which is what
 previews are good for. It does mean a preview cannot tell you anything about
 how the map looks. Judge that on `npm run dev`, where localhost is authorised.
 
-### Tunnel, for testing uncommitted work
+#### Tunnel, for testing uncommitted work
 
-### 1. Install tunnel tool (one-time)
+#### 1. Install tunnel tool (one-time)
 
 Check if `cloudflared` is installed:
 
@@ -328,14 +336,14 @@ If not installed (macOS):
 brew install cloudflared
 ```
 
-### 2. Start local dev server
+#### 2. Start local dev server
 
 ```bash
 npm install
 npm run dev -- --host 0.0.0.0 --port 4173
 ```
 
-### 3. Start HTTPS tunnel (new terminal)
+#### 3. Start HTTPS tunnel (new terminal)
 
 ```bash
 cloudflared tunnel --url http://localhost:4173
@@ -343,7 +351,7 @@ cloudflared tunnel --url http://localhost:4173
 
 Copy the generated `https://...trycloudflare.com` URL.
 
-### 4. Open app on phone
+#### 4. Open app on phone
 
 Open this URL in your phone browser:
 
@@ -357,7 +365,7 @@ Example:
 https://far-sanyo-inn-premium.trycloudflare.com/
 ```
 
-### 5. If host is blocked in Vite
+#### 5. If host is blocked in Vite
 
 Set this in `vite.config.ts`:
 
@@ -369,17 +377,17 @@ server: {
 
 Then restart the dev server.
 
-## Desktop Path Replay (Playwright)
+### Desktop Path Replay (Playwright)
 
 Use this to simulate walking a fixed geolocation path and watch the map dot move on your computer.
 
-### 1. Install browser dependency (one-time)
+#### 1. Install browser dependency (one-time)
 
 ```bash
 npm run sim:path:install
 ```
 
-### 2. Run the path replay
+#### 2. Run the path replay
 
 ```bash
 npm run sim:path
@@ -391,7 +399,7 @@ This command:
 - grants geolocation permission
 - replays points from `tests/paths/sica-hollow-approach.json`
 
-### 3. Run the mobile-emulated replay
+#### 3. Run the mobile-emulated replay
 
 Use the iPhone or Android Playwright device profiles:
 
@@ -402,7 +410,7 @@ npm run sim:path:pixel
 
 These use Playwright mobile emulation for layout, tap flow, and geolocation behavior. They do not replace real-phone testing for iOS sensor/audio quirks.
 
-### 4. Run against the current HTTPS tunnel
+#### 4. Run against the current HTTPS tunnel
 
 For mobile verification, prefer headed Playwright runs against the currently running `cloudflared` tunnel instead of Playwright's local HTTP server.
 
@@ -423,7 +431,7 @@ This skips Playwright's local `webServer` and navigates the mobile profile again
 
 These scripts already run in headed mode. Keep reusing the active tunnel URL for repeat runs instead of starting a new local Playwright server.
 
-### 5. Use a custom path file (optional)
+#### 5. Use a custom path file (optional)
 
 Create a JSON file with points:
 
@@ -440,13 +448,13 @@ Then run:
 PATH_REPLAY_FILE=tests/paths/my-path.json npm run sim:path
 ```
 
-### 6. Adjust speed/hold time (optional)
+#### 6. Adjust speed/hold time (optional)
 
 ```bash
 PATH_REPLAY_STEP_MS=1000 PATH_REPLAY_FINAL_HOLD_MS=12000 npm run sim:path
 ```
 
-## Netlify Deployment
+### Netlify Deployment
 
 This project is configured for Netlify with `netlify.toml`.
 
